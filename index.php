@@ -1,5 +1,20 @@
 <?php
 
+session_start();
+
+include "db.php";
+
+echo "<h3>Welcome, " . $_SESSION['username'] . "</h3>";
+echo "<h4>Role: " . $_SESSION['role'] . "</h4>";
+
+if ($_SESSION['role'] == 'admin') {
+    echo "<h4 style='color:red;'>Admin Access</h4>";
+} else {
+    echo "<h4 style='color:green;'>Editor Access</h4>";
+}
+
+
+
 include "db.php";
 $posts_per_page = 3;
 
@@ -35,6 +50,11 @@ $result = mysqli_query($conn, $sql);
 <body>
 
 <h2>Blog Posts</h2>
+<a href="create.php" class="create-btn">
+    ➕ Create New Post
+</a>
+
+<br><br>
 <form method="GET">
 
     <input type="text"

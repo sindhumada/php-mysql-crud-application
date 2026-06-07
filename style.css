@@ -29,3 +29,14 @@ button{
     padding:8px 12px;
     cursor:pointer;
 }
+.create-btn{
+    background-color:#4CAF50;
+    color:white;
+    padding:10px 15px;
+    text-decoration:none;
+    border-radius:5px;
+}
+
+.create-btn:hover{
+    opacity:0.9;
+}

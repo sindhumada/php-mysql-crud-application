@@ -4,19 +4,42 @@ include "db.php";
 
 if (isset($_POST['register'])) {
 
-    $username = $_POST['username'];
-    $password = $_POST['password'];
+    $username = trim($_POST['username']);
+$password = trim($_POST['password']);
+if (empty($username) || empty($password)) {
+    die("Username and Password are required!");
+}
 
-    $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+if (strlen($username) < 3) {
+    die("Username must be at least 3 characters long!");
+}
 
-    $sql = "INSERT INTO users (username, password)
-            VALUES ('$username', '$hashed_password')";
+if (strlen($password) < 5) {
+    die("Password must be at least 5 characters long!");
+}
+   $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+   $role = "editor";
+$stmt = mysqli_prepare(
+    $conn,
+    "INSERT INTO users (username, password, role)
+     VALUES (?, ?, ?)"
+);
 
-    if (mysqli_query($conn, $sql)) {
-        echo "Registration successful";
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
+mysqli_stmt_bind_param(
+    $stmt,
+    "sss",
+    $username,
+    $hashed_password,
+    $role
+);
+
+if (mysqli_stmt_execute($stmt)) {
+    echo "Registration successful";
+} else {
+    echo "Error: " . mysqli_error($conn);
+}
+
+mysqli_stmt_close($stmt);
 }
 
 ?>

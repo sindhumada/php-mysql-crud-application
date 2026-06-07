@@ -4,9 +4,20 @@ include "db.php";
 
 $id = $_GET['id'];
 
-$sql = "SELECT * FROM posts WHERE id=$id";
+$stmt = mysqli_prepare(
+    $conn,
+    "SELECT * FROM posts WHERE id = ?"
+);
 
-$result = mysqli_query($conn, $sql);
+mysqli_stmt_bind_param(
+    $stmt,
+    "i",
+    $id
+);
+
+mysqli_stmt_execute($stmt);
+
+$result = mysqli_stmt_get_result($stmt);
 
 $post = mysqli_fetch_assoc($result);
 
@@ -15,12 +26,22 @@ if (isset($_POST['update'])) {
     $title = $_POST['title'];
     $content = $_POST['content'];
 
-    $update_sql = "UPDATE posts
-                   SET title='$title',
-                       content='$content'
-                   WHERE id=$id";
+    $stmt = mysqli_prepare(
+    $conn,
+    "UPDATE posts
+     SET title = ?, content = ?
+     WHERE id = ?"
+);
 
-    if (mysqli_query($conn, $update_sql)) {
+mysqli_stmt_bind_param(
+    $stmt,
+    "ssi",
+    $title,
+    $content,
+    $id
+);
+
+if (mysqli_stmt_execute($stmt)) {
 
         echo "Post updated successfully";
 

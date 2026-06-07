@@ -10,20 +10,41 @@ if (!isset($_SESSION['username'])) {
 
 if (isset($_POST['submit'])) {
 
-    $title = $_POST['title'];
-    $content = $_POST['content'];
+    $title = trim($_POST['title']);
+$content = trim($_POST['content']);
+if (empty($title) || empty($content)) {
+    die("Title and Content are required!");
+}
 
-    $sql = "INSERT INTO posts (title, content)
-            VALUES ('$title', '$content')";
+if (strlen($title) < 5) {
+    die("Title must be at least 5 characters long!");
+}
 
-    if (mysqli_query($conn, $sql)) {
+if (strlen($content) < 10) {
+    die("Content must be at least 10 characters long!");
+}
 
-        echo "Post added successfully";
+    $stmt = mysqli_prepare(
+    $conn,
+    "INSERT INTO posts (title, content)
+     VALUES (?, ?)"
+);
 
-    } else {
+mysqli_stmt_bind_param(
+    $stmt,
+    "ss",
+    $title,
+    $content
+);
 
-        echo "Error: " . mysqli_error($conn);
-    }
+if (mysqli_stmt_execute($stmt)) {
+
+    echo "Post added successfully";
+
+} else {
+
+    echo "Error: " . mysqli_error($conn);
+}
 }
 
 ?>

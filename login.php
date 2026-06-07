@@ -9,37 +9,48 @@ if (isset($_POST['login'])) {
     $username = $_POST['username'];
     $password = $_POST['password'];
 
-    $sql = "SELECT * FROM users WHERE username='$username'";
+   $stmt = mysqli_prepare(
+    $conn,
+    "SELECT * FROM users WHERE username = ?"
+);
 
-    $result = mysqli_query($conn, $sql);
+mysqli_stmt_bind_param(
+    $stmt,
+    "s",
+    $username
+);
 
-    if (mysqli_num_rows($result) > 0) {
+mysqli_stmt_execute($stmt);
 
-        $user = mysqli_fetch_assoc($result);
+$result = mysqli_stmt_get_result($stmt);
 
+if (mysqli_num_rows($result) > 0) {
+
+    $user = mysqli_fetch_assoc($result);
         if (password_verify($password, $user['password'])) {
 
-            $_SESSION['username'] = $username;
-
-            echo "Login successful";
+            $_SESSION['username'] = $user['username'];
+$_SESSION['role'] = $user['role'];
+            header("Location: index.php");
+            exit();
 
         } else {
 
-            echo "Incorrect password";
+            echo "Incorrect password!";
         }
 
     } else {
 
-        echo "User not found";
+        echo "User not found!";
     }
 }
-
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
     <title>Login</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -66,6 +77,10 @@ if (isset($_POST['login'])) {
     </button>
 
 </form>
+
+<br>
+
+<a href="register.php">Register New User</a>
 
 </body>
 </html>
