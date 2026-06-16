@@ -2,18 +2,10 @@
 
 session_start();
 
-include "db.php";
-
-echo "<h3>Welcome, " . $_SESSION['username'] . "</h3>";
-echo "<h4>Role: " . $_SESSION['role'] . "</h4>";
-
-if ($_SESSION['role'] == 'admin') {
-    echo "<h4 style='color:red;'>Admin Access</h4>";
-} else {
-    echo "<h4 style='color:green;'>Editor Access</h4>";
+if (!isset($_SESSION['username'])) {
+    header("Location: login.php");
+    exit();
 }
-
-
 
 include "db.php";
 $posts_per_page = 3;
@@ -48,10 +40,26 @@ $result = mysqli_query($conn, $sql);
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<body>
 
+<div style="margin-bottom:20px;">
+    <h3>Welcome, <?php echo $_SESSION['username']; ?></h3>
+    <h4>Role: <?php echo $_SESSION['role']; ?></h4>
+
+    <?php
+    if ($_SESSION['role'] == 'admin') {
+        echo "<h4 style='color:red;'>Admin Access</h4>";
+    } else {
+        echo "<h4 style='color:green;'>Editor Access</h4>";
+    }
+    ?>
+</div>
 <h2>Blog Posts</h2>
 <a href="create.php" class="create-btn">
     ➕ Create New Post
+</a>
+<a href="logout.php" class="logout-btn">
+    🚪 Logout
 </a>
 
 <br><br>
